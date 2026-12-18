@@ -1,6 +1,14 @@
 package com.pluralsight.sneakerdrops.models;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 
@@ -15,15 +23,20 @@ public class Sneaker {
     @Column(name = "sneaker_id")
     private int sneakerId;
 
+    @NotBlank(message = "A Brand is required")
     @Column(name = "brand")
     private String brand;
 
+    @NotBlank(message = "A Model is required")
     @Column(name = "model")
     private String model;
 
+    @NotNull(message = "A Price is required")
+    @Min(value = 0,message = "Price cannot be negative")
     @Column(name = "price")
     private BigDecimal price;
 
+    @Min(value = 1970, message = "Release year must be 1970 or later")
     @Column(name = "release_year")
     private int releaseYear;
 

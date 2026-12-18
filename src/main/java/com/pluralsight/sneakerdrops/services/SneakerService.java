@@ -19,15 +19,43 @@ public class SneakerService {
         this.sneakerRepository = sneakerRepository;
     }
 
-    // Every row of the sneakers table. In the console: Hibernate: select ... from sneakers s1_0
+    // Every row of the sneakers table.
     public List<Sneaker> getAll() {
         return sneakerRepository.findAll();
     }
 
     // One sneaker, or null when no row has this id.
-    // findById gives an Optional (a box that may be empty); orElse(null) opens it.
     public Sneaker getById(int id) {
         return sneakerRepository.findById(id).orElse(null);
+    }
+
+    // The first version of search, from task 2: one filter only, the brand.
+    // Task 4 replaced it with the version below, which has four filters.
+    //
+    // public List<Sneaker> search(String brand) {
+    //     if (brand != null) {
+    //         return sneakerRepository.findByBrand(brand);
+    //     }
+    //     return sneakerRepository.findAll();
+    // }
+
+    // The sneakers that match every filter that was given. A filter that is null is skipped,
+    // so with no filter at all this returns every sneaker.
+    // The brand uses the finder method: MySQL does that filtering. The other filters run here, on the list.
+    public List<Sneaker> search(String brand, BigDecimal minPrice, BigDecimal maxPrice, Boolean limited) {
+        List<Sneaker> sneakers;
+        if (brand != null) {
+            sneakers = sneakerRepository.findByBrand(brand);
+        } else {
+            sneakers = sneakerRepository.findAll();
+        }
+
+        // BigDecimal is compared with compareTo: below 0 means smaller, 0 equal, above 0 bigger
+        return sneakers.stream()
+                .filter(sneaker -> minPrice == null || sneaker.getPrice().compareTo(minPrice) >= 0)
+                .filter(sneaker -> maxPrice == null || sneaker.getPrice().compareTo(maxPrice) <= 0)
+                .filter(sneaker -> limited == null || sneaker.isLimitedEdition() == limited)
+                .collect(Collectors.toList());
     }
 
     // Saves a new sneaker and gives it back with the id MySQL chose.
@@ -65,19 +93,5 @@ public class SneakerService {
 
         sneakerRepository.deleteById(id);
         return true;
-    }
-
-    public List<Sneaker> search(String brand, BigDecimal minPrice,BigDecimal maxPrice,Boolean limited){
-        List<Sneaker> sneakers = sneakerRepository.findAll();
-
-        if (brand == null){
-            return sneakerRepository.findAll();
-        }
-
-        return sneakers.stream()
-                .filter(sneaker -> minPrice == null || sneaker.getPrice().compareTo(minPrice) >= 0)
-                .filter(sneaker -> maxPrice == null || sneaker.getPrice().compareTo(maxPrice) <= 0)
-                .filter(sneaker -> limited == null || sneaker.isLimitedEdition() == limited)
-                .collect(Collectors.toList());
     }
 }

@@ -4,7 +4,16 @@ import com.pluralsight.sneakerdrops.models.Sneaker;
 import com.pluralsight.sneakerdrops.services.SneakerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
@@ -24,19 +33,26 @@ public class SneakerController {
         this.sneakerService = sneakerService;
     }
 
-    // GET /sneakers: every sneaker, read from MySQL.
+    // GET /sneakers: every sneaker, or only those that match the filters in the query string.
+    // Every filter is optional and they combine:
+    //   /sneakers?brand=Nike
+    //   /sneakers?maxPrice=150
+    //   /sneakers?minPrice=100&maxPrice=150
+    //   /sneakers?brand=Nike&maxPrice=200&limited=false
+    // The types are objects (String, BigDecimal, Boolean) so that a missing value can be null.
     @GetMapping
-    public List<Sneaker> search(@RequestParam(required = false) String brand,
+    public List<Sneaker> getAll(@RequestParam(required = false) String brand,
                                 @RequestParam(required = false) BigDecimal minPrice,
                                 @RequestParam(required = false) BigDecimal maxPrice,
-                                @RequestParam(required = false) boolean limited) {
-        return sneakerService.search(brand,minPrice,maxPrice,limited);
+                                @RequestParam(required = false) Boolean limited) {
+        return sneakerService.search(brand, minPrice, maxPrice, limited);
     }
 
     // GET /sneakers/{id}: one sneaker.
+    // GET /sneakers/abc answers 400 from Spring itself: it cannot turn "abc" into an int,
+    // so this method never runs.
     @GetMapping("/{id}")
     public Sneaker getById(@PathVariable int id) {
-        // An id of zero or less can never exist: the client sent a wrong request, so 400 and not 404.
         if (id <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The id must be 1 or more, not " + id);
         }
@@ -65,8 +81,7 @@ public class SneakerController {
         return saved;
     }
 
-    // DELETE /sneakers/{id}: removes one sneaker and answers 204 No Content,
-    // or 404 when no sneaker has this id.
+    // DELETE /sneakers/{id}: removes one sneaker and answers 204 No Content.
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable int id) {
         boolean deleted = sneakerService.delete(id);
@@ -75,5 +90,4 @@ public class SneakerController {
         }
         return ResponseEntity.noContent().build();
     }
-
 }
