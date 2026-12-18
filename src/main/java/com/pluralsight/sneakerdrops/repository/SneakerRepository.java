@@ -13,4 +13,6 @@ public interface SneakerRepository extends JpaRepository<Sneaker, Integer> {
     // A finder method: Spring reads the name and builds the query.
     // findByBrand becomes: select ... from sneakers where brand = ?
     List<Sneaker> findByBrand(String brand);
+
+    boolean existsByBrandAndModel(String brand,String model);
 }
