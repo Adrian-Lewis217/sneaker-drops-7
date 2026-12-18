@@ -64,6 +64,9 @@ public class SneakerService {
     // save looks at the id: 0 means "insert a new row", any other id means "update that row".
     // Setting the id to 0 first means a POST can never overwrite an existing sneaker.
     public Sneaker create(Sneaker sneaker) {
+        if (sneakerRepository.existsByBrandAndModel(sneaker.getBrand(),sneaker.getModel())) {
+            throw new IllegalArgumentException("Sneaker already exists");
+        }
         sneaker.setSneakerId(0);
         return sneakerRepository.save(sneaker);
     }
